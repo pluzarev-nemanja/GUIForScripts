@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -46,58 +45,49 @@ fun Toolbar(
     onRerun: () -> Unit,
     compactIconSize: Dp = 18.dp
 ) {
-    val surface = MaterialTheme.colorScheme.surface
+
+    val toolbarBg = Color(0xFF2B2B2B)
+    val buttonBg = Color(0xFF3C3F41)
+    val dividerColor = Color(0xFF4C5052)
+    val iconColor = Color(0xFFAEB1B3)
+
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(44.dp)
-            .background(surface)
+            .background(toolbarBg)
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SmallIconButton(
-                onClick = onRun,
-                enabled = !isRunning,
-                tooltip = "Run (Shift+F10)",
-                content = {
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "Run",
-                        modifier = Modifier.size(compactIconSize)
-                    )
-                }
-            )
-
-            Spacer(Modifier.width(6.dp))
 
             SmallIconButton(
-                onClick = onStop,
-                enabled = isRunning,
-                tooltip = "Stop",
-                content = {
-                    Icon(
-                        imageVector = Icons.Default.Stop,
-                        contentDescription = "Stop",
-                        modifier = Modifier.size(compactIconSize)
-                    )
-                }
-            )
+                onClick = { if (isRunning) onStop() else onRun() },
+                enabled = true,
+                backgroundColor = buttonBg,
+                iconTint = iconColor
+            ) {
+                Icon(
+                    imageVector = if (isRunning) Icons.Default.Stop else Icons.Default.PlayArrow,
+                    contentDescription = if (isRunning) "Stop" else "Run",
+                    modifier = Modifier.size(compactIconSize)
+                )
+            }
 
             Spacer(Modifier.width(6.dp))
 
             SmallIconButton(
                 onClick = onRerun,
                 enabled = !isRunning,
-                tooltip = "Rerun",
-                content = {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = "Rerun",
-                        modifier = Modifier.size(compactIconSize)
-                    )
-                }
-            )
+                backgroundColor = buttonBg,
+                iconTint = iconColor
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Refresh,
+                    contentDescription = "Rerun",
+                    modifier = Modifier.size(compactIconSize)
+                )
+            }
 
             Spacer(Modifier.width(10.dp))
 
@@ -105,24 +95,23 @@ fun Toolbar(
                 modifier = Modifier
                     .width(1.dp)
                     .height(28.dp)
-                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+                    .background(dividerColor)
             )
         }
 
         Spacer(Modifier.width(12.dp))
 
         val statusColor by animateColorAsState(
-            targetValue = if (isRunning) Color(0xFFF2C94C) else Color(
-                0xFF4CAF50
-            )
+            if (isRunning) Color(0xFFF2C94C) else Color(0xFF4CAF50)
         )
+
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
             modifier = Modifier
                 .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(horizontal = 8.dp, vertical = 6.dp)
+                .background(buttonBg)
+                .padding(horizontal = 8.dp)
         ) {
             Box(
                 modifier = Modifier
@@ -134,23 +123,20 @@ fun Toolbar(
             Text(
                 text = if (isRunning) "Running" else "Idle",
                 fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = iconColor
             )
         }
 
         Spacer(Modifier.weight(1f))
 
         exitCode?.let { code ->
-            val bg = if (code == 0) Color(0xFF2E7D32) else Color(0xFFB71C1C)
-            val text = "Exit: $code"
-
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .background(bg)
-                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                    .background(if (code == 0) Color(0xFF2E7D32) else Color(0xFFB71C1C))
+                    .padding(horizontal = 8.dp)
             ) {
-                Text(text = text, color = Color.White, fontSize = 13.sp)
+                Text(text = "Exit code: $code", color = Color.White, fontSize = 13.sp)
             }
         }
     }
@@ -160,27 +146,23 @@ fun Toolbar(
 private fun SmallIconButton(
     onClick: () -> Unit,
     enabled: Boolean = true,
-    tooltip: String? = null,
+    backgroundColor: Color,
+    iconTint: Color,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val base = MaterialTheme.colorScheme.surfaceVariant
-    val bg = if (enabled) base else base.copy(alpha = 0.6f)
+    val bg = if (enabled) backgroundColor else backgroundColor.copy(alpha = 0.5f)
 
     Box(
         modifier = Modifier
-            .size(36.dp)
-            .clip(RoundedCornerShape(6.dp))
+            .size(32.dp)
+            .clip(RoundedCornerShape(4.dp))
             .background(bg)
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
-                shape = RoundedCornerShape(6.dp)
-            )
+            .border(1.dp, Color.Black.copy(alpha = 0.08f), RoundedCornerShape(4.dp))
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(8.dp),
+            .padding(6.dp),
         contentAlignment = Alignment.Center
     ) {
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+        CompositionLocalProvider(LocalContentColor provides iconTint) {
             content()
         }
     }
