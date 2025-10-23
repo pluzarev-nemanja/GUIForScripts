@@ -40,6 +40,7 @@ kotlin {
             implementation(compose.ui)
             implementation(libs.material.icons.extended)
             implementation(compose.components.resources)
+            implementation(libs.kotlinx.datetime)
             implementation(compose.components.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)

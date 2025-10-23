@@ -24,8 +24,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nemanjapluzarev.presentation.editor.util.highlightKotlin
 
 @Composable
 fun EditorPanelScreen(
@@ -82,6 +85,12 @@ fun EditorPanelScreen(
                     fontFamily = FontFamily.Monospace
                 ),
                 cursorBrush = SolidColor(Color(0xFFCC7832)),
+                visualTransformation = {
+                    TransformedText(
+                        text = text.highlightKotlin(),
+                        offsetMapping = OffsetMapping.Identity
+                    )
+                }
             )
         }
     }

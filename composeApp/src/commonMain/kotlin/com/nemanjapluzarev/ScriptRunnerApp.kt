@@ -34,6 +34,7 @@ fun ScriptRunnerApp() {
     var code by remember { mutableStateOf("") }
     var outputLines by remember { mutableStateOf<List<ScriptOutput>>(emptyList()) }
     val scope = rememberCoroutineScope()
+    var hasRunOnce by remember { mutableStateOf(false) }
 
     MaterialTheme {
         Column(
@@ -43,9 +44,10 @@ fun ScriptRunnerApp() {
                 isRunning = isRunning,
                 exitCode = exitCode,
                 onRun = {
-                    outputLines = emptyList()
+                    hasRunOnce = true
                     scope.launch {
                         scriptRunnerRepository.runScript(code).collect { output ->
+                            print(output)
                             outputLines = outputLines + ScriptOutput(
                                 text = output.text,
                                 type = output.type
@@ -53,18 +55,8 @@ fun ScriptRunnerApp() {
                         }
                     }
                 },
+                hasRunOnce = hasRunOnce,
                 onStop = scriptRunnerRepository::stop,
-                onRerun = {
-                    outputLines = emptyList()
-                    scope.launch {
-                        scriptRunnerRepository.runScript(code).collect { output ->
-                            outputLines = outputLines + ScriptOutput(
-                                text = output.text,
-                                type = output.type
-                            )
-                        }
-                    }
-                }
             )
             Divider(
                 modifier = Modifier
@@ -79,7 +71,9 @@ fun ScriptRunnerApp() {
                     )
                 },
                 right = {
-                    OutputPanelScreen(outputLines = outputLines)
+                    OutputPanelScreen(
+                        outputLines = outputLines,
+                        onClear = { outputLines = emptyList() })
                 }
             )
         }
