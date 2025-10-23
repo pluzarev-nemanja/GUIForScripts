@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -24,7 +25,7 @@ import com.nemanjapluzarev.presentation.core.extension.cursorForHorizontalResize
 fun ResizableHorizontalPanels(
     modifier: Modifier = Modifier,
     initialRatio: Float = 0.5f,
-    dividerWidth: Dp = 6.dp,
+    dividerWidth: Dp = 2.dp,
     left: @Composable () -> Unit,
     right: @Composable () -> Unit
 ) {
@@ -52,7 +53,7 @@ fun ResizableHorizontalPanels(
                             ratio = (ratio + deltaRatio).coerceIn(0.4f, 0.7f)
                         }
                     }
-                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+                    .background(Color(0xFF858585))
             )
 
             Box(

@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Stop
@@ -118,12 +118,12 @@ fun Toolbar(
         )
         Row(
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
             modifier = Modifier
                 .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(horizontal = 8.dp, vertical = 6.dp)
         ) {
-            // small dot
             Box(
                 modifier = Modifier
                     .size(10.dp)
@@ -152,18 +152,6 @@ fun Toolbar(
             ) {
                 Text(text = text, color = Color.White, fontSize = 13.sp)
             }
-        }
-
-        Spacer(Modifier.width(8.dp))
-
-        SmallIconButton(
-            onClick = {}, enabled = true, tooltip = "Diagnostics"
-        ) {
-            Icon(
-                imageVector = Icons.Default.BugReport,
-                contentDescription = "Diagnostics",
-                modifier = Modifier.size(compactIconSize)
-            )
         }
     }
 }

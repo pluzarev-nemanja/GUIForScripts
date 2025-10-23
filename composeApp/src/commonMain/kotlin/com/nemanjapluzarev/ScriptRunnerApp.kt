@@ -8,7 +8,9 @@ import androidx.compose.ui.Modifier
 import com.nemanjapluzarev.presentation.core.component.ResizableHorizontalPanels
 import com.nemanjapluzarev.presentation.core.component.Toolbar
 import com.nemanjapluzarev.presentation.editor.screen.EditorPanelScreen
+import com.nemanjapluzarev.presentation.output.screen.OutputLine
 import com.nemanjapluzarev.presentation.output.screen.OutputPanelScreen
+import com.nemanjapluzarev.presentation.output.screen.OutputType
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
@@ -19,7 +21,7 @@ fun ScriptRunnerApp() {
             modifier = Modifier.fillMaxSize()
         ) {
             Toolbar(
-                isRunning = true,
+                isRunning = false,
                 exitCode = null,
                 onRun = { },
                 onStop = { },
@@ -34,7 +36,13 @@ fun ScriptRunnerApp() {
                     )
                 },
                 right = {
-                    OutputPanelScreen()
+                    OutputPanelScreen(
+                        outputLines = listOf(
+                            OutputLine("Running script...", OutputType.NORMAL),
+                            OutputLine("Error: cannot find foo", OutputType.ERROR),
+                            OutputLine("Warning: unused variable", OutputType.WARNING)
+                        )
+                    )
                 }
             )
         }
