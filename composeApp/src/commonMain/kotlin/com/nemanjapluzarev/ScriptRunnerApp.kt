@@ -47,9 +47,7 @@ fun ScriptRunnerApp() {
                     hasRunOnce = true
                     scope.launch {
                         scriptRunnerRepository.runScript(code).collect { output ->
-                            print(output)
                             outputLines = outputLines + ScriptOutput(
-                                text = output.text,
                                 type = output.type
                             )
                         }
@@ -67,6 +65,7 @@ fun ScriptRunnerApp() {
                 left = {
                     EditorPanelScreen(
                         code = code,
+                        outputLines = outputLines,
                         onCodeChange = { code = it }
                     )
                 },

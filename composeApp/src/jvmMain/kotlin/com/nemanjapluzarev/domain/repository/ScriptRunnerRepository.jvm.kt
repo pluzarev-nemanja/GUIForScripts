@@ -1,6 +1,10 @@
 package com.nemanjapluzarev.domain.repository
 
+import com.nemanjapluzarev.data.parser.ScriptErrorParserImpl
+import com.nemanjapluzarev.domain.model.OutputType
 import com.nemanjapluzarev.domain.model.ScriptOutput
+import com.nemanjapluzarev.domain.parser.ScriptErrorParser
+import com.nemanjapluzarev.domain.util.ScriptParams
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -12,10 +16,13 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import java.io.File
-import com.nemanjapluzarev.domain.model.OutputType
 
-actual fun createScriptRunner(): ScriptRunnerRepository = DesktopScriptRunnerRepository()
-class DesktopScriptRunnerRepository : ScriptRunnerRepository {
+actual fun createScriptRunner(): ScriptRunnerRepository =
+    DesktopScriptRunnerRepository(scriptErrorParser = ScriptErrorParserImpl())
+
+class DesktopScriptRunnerRepository(
+    private val scriptErrorParser: ScriptErrorParser
+) : ScriptRunnerRepository {
     private val mutableIsRunning = MutableStateFlow(false)
     override val isRunning: StateFlow<Boolean> = mutableIsRunning
 
@@ -26,7 +33,8 @@ class DesktopScriptRunnerRepository : ScriptRunnerRepository {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     override fun runScript(code: String): Flow<ScriptOutput> = channelFlow {
-        val tempFile = File.createTempFile("foo", ".kts").apply { writeText(code) }
+        val tempFile = File.createTempFile(ScriptParams.SCRIPT_NAME, ScriptParams.SCRIPT_EXTENSION)
+            .apply { writeText(code) }
 
         val pb = ProcessBuilder("kotlinc", "-script", tempFile.absolutePath)
         process = pb.start()
@@ -36,13 +44,13 @@ class DesktopScriptRunnerRepository : ScriptRunnerRepository {
 
         val outJob = scope.launch {
             process?.inputStream?.bufferedReader()?.useLines { lines ->
-                lines.forEach { line -> trySend(ScriptOutput(line, OutputType.StdOut)) }
+                lines.forEach { line -> trySend(ScriptOutput(type = OutputType.Standard(line))) }
             }
         }
 
         val errJob = scope.launch {
             process?.errorStream?.bufferedReader()?.useLines { lines ->
-                lines.forEach { line -> trySend(ScriptOutput(line, OutputType.StdErr)) }
+                lines.forEach { line -> trySend(ScriptOutput(type = scriptErrorParser.parse(line))) }
             }
         }
 
@@ -53,7 +61,7 @@ class DesktopScriptRunnerRepository : ScriptRunnerRepository {
         mutableExitCode.value = exitCode
         mutableIsRunning.value = false
 
-        trySend(ScriptOutput("Process exited with code $exitCode", OutputType.Info))
+        trySend(ScriptOutput(type = OutputType.Info("Process exited with code $exitCode")))
 
         awaitClose {
             process?.destroy()

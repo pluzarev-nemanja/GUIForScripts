@@ -28,12 +28,14 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nemanjapluzarev.domain.model.ScriptOutput
 import com.nemanjapluzarev.presentation.editor.util.highlightKotlin
 
 @Composable
 fun EditorPanelScreen(
     code: String,
     onCodeChange: (String) -> Unit,
+    outputLines: List<ScriptOutput>,
     modifier: Modifier = Modifier
 ) {
     var text by remember { mutableStateOf(code) }

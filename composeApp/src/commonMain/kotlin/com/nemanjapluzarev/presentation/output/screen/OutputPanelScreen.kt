@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nemanjapluzarev.domain.model.OutputType
 import com.nemanjapluzarev.domain.model.ScriptOutput
+import com.nemanjapluzarev.domain.util.ScriptParams
 import com.nemanjapluzarev.presentation.core.component.SmallIconButton
 import com.nemanjapluzarev.presentation.editor.util.TimeFormatter.formatTimestamp
 import kotlin.time.ExperimentalTime
@@ -55,13 +56,13 @@ import kotlin.time.ExperimentalTime
 fun OutputPanelScreen(
     modifier: Modifier = Modifier,
     onClear: () -> Unit,
-    outputLines: List<ScriptOutput> = emptyList()
+    outputLines: List<ScriptOutput>
 ) {
     val listState = rememberLazyListState()
     var query by remember { mutableStateOf("") }
     val filtered = remember(outputLines, query) {
         if (query.isBlank()) outputLines else outputLines.filter {
-            it.text.contains(
+            it.type.text.contains(
                 query,
                 ignoreCase = true
             )
@@ -196,15 +197,16 @@ fun OutputPanelScreen(
 @Composable
 private fun LogcatRow(timestamp: String, output: ScriptOutput, index: Int) {
     val (badgeChar, badgeColor) = when (output.type) {
-        OutputType.StdErr -> "E" to Color(0xFFF44336)
-        OutputType.Info -> "D" to Color(0xFF64B5F6)
-        OutputType.StdOut -> "I" to Color(0xFF8BC34A)
+        is OutputType.Error -> "E" to Color(0xFFF44336)
+        is OutputType.Info -> "I" to Color(0xFF64B5F6)
+        is OutputType.Standard -> "O" to Color(0xFF8BC34A)
     }
-
+    val lineColPrefix = when (val type = output.type) {
+        is OutputType.Error -> "${ScriptParams.SCRIPT_NAME}:${type.line}:${type.column}: error: "
+        else -> ""
+    }
     val bg by animateColorAsState(
-        targetValue = if (index % 2 == 0) Color(0xFF1E1E1E) else Color(
-            0xFF1A1A1A
-        )
+        targetValue = if (index % 2 == 0) Color(0xFF1E1E1E) else Color(0xFF1A1A1A)
     )
 
     Row(
@@ -221,9 +223,10 @@ private fun LogcatRow(timestamp: String, output: ScriptOutput, index: Int) {
             fontSize = 12.sp,
             modifier = Modifier.width(92.dp)
         )
+
         Box(
             modifier = Modifier
-                .width(40.dp)
+                .width(48.dp)
                 .clip(RoundedCornerShape(4.dp))
                 .background(badgeColor)
                 .padding(vertical = 4.dp),
@@ -236,43 +239,13 @@ private fun LogcatRow(timestamp: String, output: ScriptOutput, index: Int) {
                 fontSize = 12.sp
             )
         }
-        Spacer(modifier = Modifier.width(8.dp))
-        SelectionContainer {
-            val annotated = buildAnnotatedString {
-                val text = output.text
-                val colonIdx = text.indexOf(": ")
-                if (colonIdx > 0) {
-                    withStyle(
-                        style = SpanStyle(
-                            color = Color(0xFF9E9E9E),
-                            fontFamily = FontFamily.Monospace
-                        )
-                    ) {
-                        append(text.substring(0, colonIdx + 1))
-                        append(" ")
-                    }
-                    withStyle(
-                        style = SpanStyle(
-                            color = Color(0xFFEEEEEE),
-                            fontFamily = FontFamily.Monospace
-                        )
-                    ) {
-                        append(text.substring(colonIdx + 2))
-                    }
-                } else {
-                    withStyle(
-                        style = SpanStyle(
-                            color = Color(0xFFEEEEEE),
-                            fontFamily = FontFamily.Monospace
-                        )
-                    ) {
-                        append(text)
-                    }
-                }
-            }
 
+        Spacer(modifier = Modifier.width(8.dp))
+
+        SelectionContainer {
             Text(
-                text = annotated,
+                text = lineColPrefix.plus(output.type.text),
+                color = if (output.type is OutputType.Error) Color(0xFFFFA5A5) else Color(0xFFEEEEEE),
                 fontFamily = FontFamily.Monospace,
                 fontSize = 13.sp,
                 maxLines = Int.MAX_VALUE,
