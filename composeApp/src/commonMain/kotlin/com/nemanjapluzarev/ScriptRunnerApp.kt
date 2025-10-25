@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nemanjapluzarev.domain.model.OutputType
 import com.nemanjapluzarev.domain.model.ScriptOutput
 import com.nemanjapluzarev.domain.repository.ScriptRunnerRepository
 import com.nemanjapluzarev.domain.repository.createScriptRunner
@@ -33,6 +34,7 @@ fun ScriptRunnerApp() {
 
     var code by remember { mutableStateOf("") }
     var outputLines by remember { mutableStateOf<List<ScriptOutput>>(emptyList()) }
+    var latestErrors by remember { mutableStateOf<List<ScriptOutput>>(emptyList()) }
     val scope = rememberCoroutineScope()
     var hasRunOnce by remember { mutableStateOf(false) }
 
@@ -45,11 +47,13 @@ fun ScriptRunnerApp() {
                 exitCode = exitCode,
                 onRun = {
                     hasRunOnce = true
+                    latestErrors = emptyList()
                     scope.launch {
                         scriptRunnerRepository.runScript(code).collect { output ->
-                            outputLines = outputLines + ScriptOutput(
-                                type = output.type
-                            )
+                            outputLines = outputLines + output
+                            if (output.type is OutputType.Error) {
+                                latestErrors = latestErrors + output
+                            }
                         }
                     }
                 },
@@ -65,7 +69,7 @@ fun ScriptRunnerApp() {
                 left = {
                     EditorPanelScreen(
                         code = code,
-                        outputLines = outputLines,
+                        outputLines = latestErrors,
                         onCodeChange = { code = it }
                     )
                 },

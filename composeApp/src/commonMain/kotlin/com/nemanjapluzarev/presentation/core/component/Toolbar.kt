@@ -112,7 +112,7 @@ fun Toolbar(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (code == 0) Color(0xFF2E7D32) else Color(0xFFB71C1C))
+                    .background(if (code == 0) Color(0xFF2E7D32) else Color(0xFFF44336))
                     .padding(horizontal = 8.dp)
             ) {
                 Text(text = "Exit code: $code", color = Color.White, fontSize = 13.sp)
