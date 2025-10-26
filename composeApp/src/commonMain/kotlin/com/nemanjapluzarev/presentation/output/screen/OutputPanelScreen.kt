@@ -60,12 +60,12 @@ fun OutputPanelScreen(
     val listState = rememberLazyListState()
     var query by remember { mutableStateOf("") }
     val filtered = remember(outputLines, query) {
-        if (query.isBlank()) outputLines else outputLines.filter {
-            it.type.text.contains(
-                query,
-                ignoreCase = true
-            )
-        }
+        outputLines
+            .filter { it.type != null }
+            .let { list ->
+                if (query.isBlank()) list
+                else list.filter { it.type?.text?.contains(query, ignoreCase = true) == true }
+            }
     }
     val buttonBg = Color(0xFF3C3F41)
     val iconColor = Color(0xFFAEB1B3)
@@ -205,6 +205,7 @@ private fun LogcatRow(
         is OutputType.Error -> "E" to Color(0xFFF44336)
         is OutputType.Info -> "I" to Color(0xFF64B5F6)
         is OutputType.Standard -> "O" to Color(0xFF8BC34A)
+        null -> "E" to Color(0xFFF44336)
     }
     val lineColPrefix = when (val type = output.type) {
         is OutputType.Error -> "${ScriptParams.SCRIPT_NAME}:${type.line}:${type.column}: error: "
@@ -256,7 +257,7 @@ private fun LogcatRow(
 
         SelectionContainer {
             Text(
-                text = lineColPrefix.plus(output.type.text),
+                text = lineColPrefix.plus(output.type?.text),
                 color = if (output.type is OutputType.Error) Color(0xFFFFA5A5) else Color(0xFFEEEEEE),
                 fontFamily = FontFamily.Monospace,
                 fontSize = 13.sp,
