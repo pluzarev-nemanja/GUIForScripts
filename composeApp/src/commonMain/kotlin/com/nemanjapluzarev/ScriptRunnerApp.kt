@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nemanjapluzarev.domain.model.OutputType
 import com.nemanjapluzarev.domain.model.ScriptOutput
 import com.nemanjapluzarev.domain.repository.ScriptRunnerRepository
 import com.nemanjapluzarev.domain.repository.createScriptRunner
@@ -32,7 +33,9 @@ fun ScriptRunnerApp() {
     val exitCode by scriptRunnerRepository.exitCode.collectAsStateWithLifecycle()
 
     var code by remember { mutableStateOf("") }
+    var clickedLine by remember { mutableStateOf<Int?>(null) }
     var outputLines by remember { mutableStateOf<List<ScriptOutput>>(emptyList()) }
+    var latestErrors by remember { mutableStateOf<List<ScriptOutput>>(emptyList()) }
     val scope = rememberCoroutineScope()
     var hasRunOnce by remember { mutableStateOf(false) }
 
@@ -45,13 +48,13 @@ fun ScriptRunnerApp() {
                 exitCode = exitCode,
                 onRun = {
                     hasRunOnce = true
+                    latestErrors = emptyList()
                     scope.launch {
                         scriptRunnerRepository.runScript(code).collect { output ->
-                            print(output)
-                            outputLines = outputLines + ScriptOutput(
-                                text = output.text,
-                                type = output.type
-                            )
+                            outputLines = outputLines + output
+                            if (output.type is OutputType.Error) {
+                                latestErrors = latestErrors + output
+                            }
                         }
                     }
                 },
@@ -67,13 +70,19 @@ fun ScriptRunnerApp() {
                 left = {
                     EditorPanelScreen(
                         code = code,
+                        outputLines = latestErrors,
+                        clickedLine = clickedLine,
                         onCodeChange = { code = it }
                     )
                 },
                 right = {
                     OutputPanelScreen(
                         outputLines = outputLines,
-                        onClear = { outputLines = emptyList() })
+                        onClear = { outputLines = emptyList() },
+                        onErrorClick = { line ->
+                            clickedLine = line
+                        }
+                    )
                 }
             )
         }
