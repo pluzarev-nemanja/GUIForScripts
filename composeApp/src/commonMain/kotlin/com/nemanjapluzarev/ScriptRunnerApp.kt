@@ -33,6 +33,7 @@ fun ScriptRunnerApp() {
     val exitCode by scriptRunnerRepository.exitCode.collectAsStateWithLifecycle()
 
     var code by remember { mutableStateOf("") }
+    var clickedLine by remember { mutableStateOf<Int?>(null) }
     var outputLines by remember { mutableStateOf<List<ScriptOutput>>(emptyList()) }
     var latestErrors by remember { mutableStateOf<List<ScriptOutput>>(emptyList()) }
     val scope = rememberCoroutineScope()
@@ -70,13 +71,18 @@ fun ScriptRunnerApp() {
                     EditorPanelScreen(
                         code = code,
                         outputLines = latestErrors,
+                        clickedLine = clickedLine,
                         onCodeChange = { code = it }
                     )
                 },
                 right = {
                     OutputPanelScreen(
                         outputLines = outputLines,
-                        onClear = { outputLines = emptyList() })
+                        onClear = { outputLines = emptyList() },
+                        onErrorClick = { line ->
+                            clickedLine = line
+                        }
+                    )
                 }
             )
         }

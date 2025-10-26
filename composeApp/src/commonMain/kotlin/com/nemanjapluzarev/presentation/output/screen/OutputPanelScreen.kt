@@ -2,6 +2,7 @@ package com.nemanjapluzarev.presentation.output.screen
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,11 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nemanjapluzarev.domain.model.OutputType
@@ -56,7 +54,8 @@ import kotlin.time.ExperimentalTime
 fun OutputPanelScreen(
     modifier: Modifier = Modifier,
     onClear: () -> Unit,
-    outputLines: List<ScriptOutput>
+    outputLines: List<ScriptOutput>,
+    onErrorClick: (line: Int) -> Unit
 ) {
     val listState = rememberLazyListState()
     var query by remember { mutableStateOf("") }
@@ -186,7 +185,8 @@ fun OutputPanelScreen(
                     LogcatRow(
                         timestamp = tsText,
                         output = line,
-                        index = index
+                        index = index,
+                        onErrorClick = onErrorClick
                     )
                 }
             }
@@ -195,7 +195,12 @@ fun OutputPanelScreen(
 }
 
 @Composable
-private fun LogcatRow(timestamp: String, output: ScriptOutput, index: Int) {
+private fun LogcatRow(
+    timestamp: String,
+    output: ScriptOutput,
+    index: Int,
+    onErrorClick: (line: Int) -> Unit
+) {
     val (badgeChar, badgeColor) = when (output.type) {
         is OutputType.Error -> "E" to Color(0xFFF44336)
         is OutputType.Info -> "I" to Color(0xFF64B5F6)
@@ -213,7 +218,14 @@ private fun LogcatRow(timestamp: String, output: ScriptOutput, index: Int) {
         modifier = Modifier
             .fillMaxWidth()
             .background(bg)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .clickable(
+                enabled = output.type is OutputType.Error
+            ) {
+                if (output.type is OutputType.Error) {
+                    onErrorClick(output.type.line)
+                }
+            },
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
