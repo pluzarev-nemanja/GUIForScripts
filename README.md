@@ -48,28 +48,31 @@ The application is designed to run on:
 
 ## 🚀 Build and Run
 
-Follow these simple steps to get the application running on your desktop.
+1. Clone the repository:
 
-1.  **Clone the repository:**
-    ```bash
-    git clone [https://github.com/pluzarev-nemanja/GUIForScripts.git](https://github.com/pluzarev-nemanja/GUIForScripts.git)
-    cd GUIForScripts
-    ```
+```bash
+git clone https://github.com/pluzarev-nemanja/GUIForScripts.git
+cd GUIForScripts
+```
 
-2.  **Run the application:**
+2. Run the application:
 
-    | Operating System | Command                       |
-        |:-----------------|:------------------------------|
-    | **macOS/Linux**  | `./gradlew :composeApp:run`   |
-    | **Windows**      | `gradlew.bat :composeApp:run` |
+| Operating System | Command |
+|---|---|
+| macOS / Linux | `./gradlew :composeApp:run` |
+| Windows | `gradlew.bat :composeApp:run` |
 
 ---
 
 ## 📂 Project Structure
 
-The project is logically divided into two main modules:
-GUIForScripts/ ├── composeApp/ # UI, screens, theming, and components └── domain/ # Models, business logic, and the script execution core
-The `domain/` module contains the **Script Executor** which is responsible for running `.kts` files and managing the live output streams.
+```text
+GUIForScripts/
+├── composeApp/   # UI, screens, theming, and components
+└── domain/       # Models, business logic, and the script execution core
+```
+
+The `domain/` module contains the Script Executor that runs `.kts` files and manages live output streaming.
 
 ---
 
