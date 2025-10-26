@@ -1,48 +1,87 @@
-This is a Kotlin Multiplatform project targeting Android, iOS, Desktop (JVM).
+# GUIForScripts
 
-* [/composeApp](./composeApp/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./composeApp/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./composeApp/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./composeApp/src/jvmMain/kotlin)
-    folder is the appropriate location.
-
-* [/iosApp](./iosApp/iosApp) contains iOS applications. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
-
-### Build and Run Android Application
-
-To build and run the development version of the Android app, use the run configuration from the run widget
-in your IDE’s toolbar or build it directly from the terminal:
-- on macOS/Linux
-  ```shell
-  ./gradlew :composeApp:assembleDebug
-  ```
-- on Windows
-  ```shell
-  .\gradlew.bat :composeApp:assembleDebug
-  ```
-
-### Build and Run Desktop (JVM) Application
-
-To build and run the development version of the desktop app, use the run configuration from the run widget
-in your IDE’s toolbar or run it directly from the terminal:
-- on macOS/Linux
-  ```shell
-  ./gradlew :composeApp:run
-  ```
-- on Windows
-  ```shell
-  .\gradlew.bat :composeApp:run
-  ```
-
-### Build and Run iOS Application
-
-To build and run the development version of the iOS app, use the run configuration from the run widget
-in your IDE’s toolbar or open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+A cross-platform desktop tool designed for **writing and executing Kotlin (`.kts`) scripts** with a built-in code editor and real-time output console. Develop, test, and run your Kotlin scripts efficiently without leaving the application.
 
 ---
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+## ✨ Features
+
+**GUIForScripts** offers a streamlined environment for script development:
+
+* **Side-by-Side Interface:** A clear layout with the **editor pane** and **output pane** shown side-by-side for maximum productivity.
+* **Live Output Streaming:** View script output in **real-time** as the script is running, ensuring you don't miss any intermediate results.
+* **Error Reporting:** Clear display of script errors and the final **exit code**.
+* **Status Indicators:**
+  * **Running Status Indicator** to show when a script is actively executing.
+  * **Non-Zero Exit Code Indicator** to quickly flag scripts that finished with an error.
+* **Non-Blocking UI:** Supports **long-running scripts** without freezing or blocking the user interface.
+* **Syntax Highlighting:** Enhanced code readability with **syntax highlighting** for Kotlin keywords.
+* **Execution Controls:** A **Run** button that conveniently becomes **Re-Run** after the initial execution, and a dedicated **Clear Console** button.
+
+---
+
+## 🛠 Tech Stack
+
+This project leverages modern, Kotlin-centric technologies for a robust, cross-platform application:
+
+* **Kotlin:** The primary development language.
+* **Jetpack Compose Multiplatform for Desktop:** Used for building the native, high-quality user interface across different operating systems.
+* **Kotlin Coroutines and Flows:** Essential for managing asynchronous operations, especially the **live output streaming** without blocking the UI.
+* **`kotlinc`:** The official Kotlin compiler used under the hood for executing the `.kts` script files.
+
+---
+
+## 💻 Requirements
+
+To build and run **GUIForScripts**, you need the following installed on your system:
+
+* **JDK 17 or higher**
+* **Git**
+
+The application is designed to run on:
+
+* **macOS**
+* **Windows**
+* **Linux**
+
+---
+
+## 🚀 Build and Run
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/pluzarev-nemanja/GUIForScripts.git
+cd GUIForScripts
+```
+
+2. Run the application:
+
+| Operating System | Command |
+|---|---|
+| macOS / Linux | `./gradlew :composeApp:run` |
+| Windows | `gradlew.bat :composeApp:run` |
+
+---
+
+## 📂 Project Structure
+
+```text
+GUIForScripts/
+├── composeApp/   # UI, screens, theming, and components
+└── domain/       # Models, business logic, and the script execution core
+```
+
+The `domain/` module contains the Script Executor that runs `.kts` files and manages live output streaming.
+
+---
+
+## 💡 How It Works
+
+The execution flow is simple, fast, and non-intrusive:
+
+1.  The user writes a Kotlin script in the **editor pane**.
+2.  The script's content is **saved to a temporary `.kts` file**.
+3.  The temporary file is **executed** via the command `kotlinc -script <temp_file_path>`.
+4.  The script's **standard output and error streams are captured** and **streamed live** to the output panel using Kotlin Flows and Coroutines.
+5.  Upon script completion, the final **errors and exit codes** are prominently displayed in the output panel.
